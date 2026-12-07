@@ -35,7 +35,7 @@ export function SiteHeader() {
     >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-10">
         <a href="#top" aria-label="MI Consultation — home" className="rounded-sm">
-          <Logo />
+          <Logo priority className="h-14 md:h-16" />
         </a>
 
         <nav aria-label="Primary" className="hidden lg:block">
@@ -106,6 +106,7 @@ export function SiteHeader() {
                 ))}
               </ul>
             </nav>
+            <Logo variant="full" className="mx-auto h-24 opacity-90" />
             <a
               href="#contact"
               onClick={() => setOpen(false)}

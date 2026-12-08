@@ -5,18 +5,10 @@ import { ArrowDown, ArrowRight } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
+import { supportsWebGL } from '@/lib/webgl'
 import { LOADER_DURATION } from './loader'
 
 const HeroScene = dynamic(() => import('./hero-scene'), { ssr: false })
-
-function supportsWebGL() {
-  try {
-    const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
 
 const ease = [0.22, 1, 0.36, 1] as const
 

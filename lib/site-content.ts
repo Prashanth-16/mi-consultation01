@@ -1,24 +1,61 @@
-// Contact details are intentionally placeholders. Replace them with the real values.
 export const contact = {
-  phoneDisplay: '+971 XX XXX XXXX',
-  phoneHref: 'tel:+971000000000',
-  email: 'hello@your-domain.com',
-  website: 'www.your-domain.com',
-  address: 'Office address — to be updated',
-  whatsappNumber: '971000000000',
+  phones: [
+    { region: 'India', display: '+91 7396451965', href: 'tel:+917396451965' },
+    { region: 'Dubai, UAE', display: '+971 50 455 1965', href: 'tel:+971504551965' },
+  ],
+  email: 'ismail@miconsultation.com',
+  website: 'www.miconsultation.com',
+  websiteHref: 'https://www.miconsultation.com',
+  // Leave empty until an official office address is confirmed; it is hidden while empty.
+  address: '',
+  // WhatsApp number in international format, digits only (e.g. '917396451965').
+  // The WhatsApp buttons stay hidden until this is set.
+  whatsappNumber: '',
+  // Links stay hidden while empty. Add the official URLs when available.
   social: {
-    linkedin: '#',
-    instagram: '#',
-    youtube: '#',
+    instagram: 'https://www.instagram.com/mi_consultation/',
+    facebook: '',
+    youtube: '',
+    linkedin: '',
   },
 }
 
+export const socialLinks = [
+  { label: 'Instagram', href: contact.social.instagram, display: '@mi_consultation' },
+  { label: 'Facebook', href: contact.social.facebook, display: '' },
+  { label: 'YouTube', href: contact.social.youtube, display: '' },
+  { label: 'LinkedIn', href: contact.social.linkedin, display: '' },
+].filter((s) => s.href)
+
 export const whatsappLink = (message = 'Hello MI Consultation, I would like to discuss an opportunity.') =>
-  `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(message)}`
+  contact.whatsappNumber
+    ? `https://wa.me/${contact.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
+    : null
+
+export const founder = {
+  name: 'Mohammad Ismail',
+  designation: 'Founder, MI Consultation',
+  experienceYears: '40+',
+  experienceLabel: 'Years of hospitality experience',
+  portrait: '/images/founder-mohammad-ismail.jpg',
+  portraitAlt: 'Portrait of Mohammad Ismail, Founder of MI Consultation, wearing a cream bandhgala jacket',
+  intro: [
+    'For more than four decades, Mohammad Ismail has lived inside the hospitality industry — learning how guest experiences are created, how teams are built and led, and how properties become profitable, enduring businesses.',
+    'He founded MI Consultation to put that experience to work for landowners, investors and entrepreneurs. Every engagement draws on a practical, operator’s understanding of what makes a hotel, resort or venture succeed long after the launch.',
+  ],
+  quote: 'Hospitality teaches you that every detail matters — and that people make the difference.',
+  // Fill these in when the details are confirmed. Empty fields are not shown on the site.
+  credentials: {
+    education: '',
+    previousRoles: [] as string[],
+    achievements: [] as string[],
+  },
+}
 
 export const navLinks = [
   { label: 'Home', href: '#top' },
   { label: 'About Us', href: '#about' },
+  { label: 'Founder', href: '#founder' },
   { label: 'Expertise', href: '#expertise' },
   { label: 'Approach', href: '#approach' },
   { label: 'Projects', href: '#land' },

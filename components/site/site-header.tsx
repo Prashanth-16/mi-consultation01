@@ -2,14 +2,27 @@
 
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { navLinks } from '@/lib/site-content'
 import { cn } from '@/lib/utils'
 import { Logo } from './logo'
 
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+function getVisibleFocusable(container: HTMLElement | null): HTMLElement[] {
+  if (!container) return []
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (el) => el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden',
+  )
+}
+
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  const toggleButtonRef = useRef<HTMLButtonElement>(null)
+  const drawerRef = useRef<HTMLDivElement>(null)
+  const restoreFocusRef = useRef(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -19,23 +32,87 @@ export function SiteHeader() {
   }, [])
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        restoreFocusRef.current = false
+        setOpen(false)
+      }
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    if (!open) {
+      document.body.style.overflow = ''
+      if (restoreFocusRef.current) {
+        restoreFocusRef.current = false
+        toggleButtonRef.current?.focus()
+      }
+      return
+    }
+
+    document.body.style.overflow = 'hidden'
+    const frame = requestAnimationFrame(() => {
+      const drawerFocusable = getVisibleFocusable(drawerRef.current)
+      drawerFocusable[0]?.focus()
+    })
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        restoreFocusRef.current = true
+        setOpen(false)
+        return
+      }
+      if (e.key !== 'Tab') return
+
+      const focusable = getVisibleFocusable(headerRef.current)
+      if (!focusable.length) {
+        e.preventDefault()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement as HTMLElement | null
+
+      if (!active || !focusable.includes(active)) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first).focus()
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKeyDown)
+    }
   }, [open])
+
+  const closeFromLink = () => {
+    restoreFocusRef.current = false
+    setOpen(false)
+  }
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         'fixed inset-x-0 top-0 z-50 transition-colors duration-500',
-        scrolled ? 'bg-ink/90 backdrop-blur-md' : 'bg-transparent',
+        scrolled || open ? 'bg-ink/90 backdrop-blur-md' : 'bg-transparent',
       )}
     >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-10">
         <a href="#top" aria-label="MI Consultation — home" className="rounded-sm">
-          <Logo />
+          <Logo priority className="h-14 md:h-16" />
         </a>
 
         <nav aria-label="Primary" className="hidden lg:block">
@@ -62,8 +139,12 @@ export function SiteHeader() {
             Discuss Your Vision
           </a>
           <button
+            ref={toggleButtonRef}
             type="button"
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => {
+              if (open) restoreFocusRef.current = true
+              setOpen((v) => !v)
+            }}
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -77,8 +158,12 @@ export function SiteHeader() {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={drawerRef}
             id="mobile-menu"
-            className="fixed inset-x-0 top-20 bottom-0 flex flex-col justify-between bg-ink px-6 pt-8 pb-10 lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            className="fixed inset-x-0 top-20 bottom-0 flex flex-col justify-between gap-8 overflow-y-auto bg-ink px-6 pt-8 pb-10 lg:hidden"
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
@@ -96,7 +181,7 @@ export function SiteHeader() {
                   >
                     <a
                       href={link.href}
-                      onClick={() => setOpen(false)}
+                      onClick={closeFromLink}
                       className="flex items-baseline justify-between py-5 font-serif text-3xl text-ink-foreground"
                     >
                       {link.label}
@@ -106,10 +191,11 @@ export function SiteHeader() {
                 ))}
               </ul>
             </nav>
+            <Logo variant="full" className="mx-auto h-24 shrink-0 opacity-90" />
             <a
               href="#contact"
-              onClick={() => setOpen(false)}
-              className="rounded-full bg-brand py-4 text-center text-xs font-semibold uppercase tracking-[0.2em] text-brand-foreground"
+              onClick={closeFromLink}
+              className="shrink-0 rounded-full bg-brand py-4 text-center text-xs font-semibold uppercase tracking-[0.2em] text-brand-foreground"
             >
               Discuss Your Vision
             </a>

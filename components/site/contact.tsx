@@ -1,9 +1,9 @@
 'use client'
 
-import { ArrowRight, Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { ArrowRight, AtSign, Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { useActionState, useEffect, useState } from 'react'
 import { type ContactState, submitEnquiry } from '@/app/actions'
-import { contact, services, whatsappLink } from '@/lib/site-content'
+import { contact, services, socialLinks, whatsappLink } from '@/lib/site-content'
 import { cn } from '@/lib/utils'
 import { INTEREST_EVENT } from './expertise'
 import { Reveal, SectionHeading } from './reveal'
@@ -23,6 +23,15 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   )
 }
 
+function formatSocialValue(label: string, href: string, display?: string) {
+  if (display) return display
+  if (label === 'Instagram') {
+    const slug = href.replace(/\/+$/, '').split('/').pop()
+    return slug ? `@${slug}` : href
+  }
+  return href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '')
+}
+
 export function Contact() {
   const [state, action, pending] = useActionState(submitEnquiry, initial)
   const [interest, setInterest] = useState('')
@@ -33,11 +42,19 @@ export function Contact() {
     return () => window.removeEventListener(INTEREST_EVENT, onInterest)
   }, [])
 
-  const details = [
-    { icon: Phone, label: 'Telephone', value: contact.phoneDisplay, href: contact.phoneHref },
+  const whatsapp = whatsappLink()
+  const details: { icon: typeof Phone; label: string; value: string; href?: string; external?: boolean }[] = [
+    ...contact.phones.map((p) => ({ icon: Phone, label: p.region, value: p.display, href: p.href })),
     { icon: Mail, label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
-    { icon: Globe, label: 'Website', value: contact.website },
-    { icon: MapPin, label: 'Office', value: contact.address },
+    { icon: Globe, label: 'Website', value: contact.website, href: contact.websiteHref, external: true },
+    ...socialLinks.map((s) => ({
+      icon: AtSign,
+      label: s.label,
+      value: formatSocialValue(s.label, s.href, s.display),
+      href: s.href,
+      external: true,
+    })),
+    ...(contact.address ? [{ icon: MapPin, label: 'Office', value: contact.address }] : []),
   ]
 
   return (
@@ -54,14 +71,18 @@ export function Contact() {
           </Reveal>
           <Reveal delay={0.18}>
             <dl className="mt-12 flex flex-col">
-              {details.map(({ icon: Icon, label, value, href }) => (
+              {details.map(({ icon: Icon, label, value, href, external }) => (
                 <div key={label} className="flex items-start gap-5 border-t border-border py-5">
                   <Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" strokeWidth={1.5} />
                   <div>
                     <dt className="eyebrow text-muted-foreground">{label}</dt>
                     <dd className="mt-1 text-ink">
                       {href ? (
-                        <a href={href} className="hover:text-brand">
+                        <a
+                          href={href}
+                          className="hover:text-brand"
+                          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        >
                           {value}
                         </a>
                       ) : (
@@ -72,15 +93,17 @@ export function Contact() {
                 </div>
               ))}
             </dl>
-            <a
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-3 rounded-full border border-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink transition-colors hover:bg-ink hover:text-ink-foreground"
-            >
-              <MessageCircle className="size-4" aria-hidden="true" />
-              Chat on WhatsApp
-            </a>
+            {whatsapp && (
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex items-center gap-3 rounded-full border border-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink transition-colors hover:bg-ink hover:text-ink-foreground"
+              >
+                <MessageCircle className="size-4" aria-hidden="true" />
+                Chat on WhatsApp
+              </a>
+            )}
           </Reveal>
         </div>
 

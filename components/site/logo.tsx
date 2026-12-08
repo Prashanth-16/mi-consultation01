@@ -1,21 +1,32 @@
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 
-export function Logo({ className, tone = 'light' }: { className?: string; tone?: 'light' | 'dark' }) {
+const variants = {
+  lockup: { src: '/brand/mi-logo-lockup-white.png', width: 1122, height: 851 },
+  full: { src: '/brand/mi-logo-full-white.png', width: 1157, height: 945 },
+  symbol: { src: '/brand/mi-logo-symbol-white.png', width: 519, height: 585 },
+} as const
+
+export function Logo({
+  variant = 'lockup',
+  className,
+  priority,
+}: {
+  variant?: keyof typeof variants
+  className?: string
+  priority?: boolean
+}) {
+  const v = variants[variant]
   return (
-    <span className={cn('flex items-center gap-3', className)}>
-      <span className="font-serif text-3xl font-semibold leading-none tracking-tight text-brand">MI</span>
-      <span
-        aria-hidden="true"
-        className={cn('h-7 w-px', tone === 'light' ? 'bg-ink-foreground/40' : 'bg-ink/30')}
-      />
-      <span
-        className={cn(
-          'font-serif text-sm font-medium uppercase tracking-[0.22em]',
-          tone === 'light' ? 'text-ink-foreground' : 'text-ink',
-        )}
-      >
-        MI Consultation
-      </span>
-    </span>
+    <Image
+      src={v.src}
+      width={v.width}
+      height={v.height}
+      alt="MI Consultation — India & GCC"
+      priority={priority}
+      sizes="240px"
+      className={cn('h-14 w-auto select-none', className)}
+      draggable={false}
+    />
   )
 }

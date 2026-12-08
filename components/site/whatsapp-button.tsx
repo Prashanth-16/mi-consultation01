@@ -2,9 +2,11 @@ import { MessageCircle } from 'lucide-react'
 import { whatsappLink } from '@/lib/site-content'
 
 export function WhatsAppButton() {
+  const href = whatsappLink()
+  if (!href) return null
   return (
     <a
-      href={whatsappLink()}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with MI Consultation on WhatsApp"

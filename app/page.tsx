@@ -2,6 +2,7 @@ import { About } from '@/components/site/about'
 import { Contact } from '@/components/site/contact'
 import { Expertise } from '@/components/site/expertise'
 import { FinalCta } from '@/components/site/final-cta'
+import { Founder } from '@/components/site/founder'
 import { Hero } from '@/components/site/hero'
 import { LandOpportunity } from '@/components/site/land-opportunity'
 import { Loader } from '@/components/site/loader'
@@ -23,6 +24,7 @@ export default function Page() {
         <Hero />
         <SkylineReveal />
         <About />
+        <Founder />
         <Expertise />
         <Process />
         <LandOpportunity />

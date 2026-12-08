@@ -29,9 +29,10 @@ export function Process() {
             scrollTrigger: {
               trigger: pinRef.current,
               start: 'top top',
-              end: '+=2400',
+              end: () => `+=${Math.round(Math.max(1200, Math.min(2400, window.innerHeight * 2.2)))}`,
               pin: true,
               scrub: 0.6,
+              invalidateOnRefresh: true,
               onUpdate: (self) => setActive(Math.min(stages.length - 1, Math.floor(self.progress * stages.length))),
             },
           },
@@ -51,7 +52,7 @@ export function Process() {
       aria-labelledby="approach-title"
       className="relative bg-ink text-ink-foreground"
     >
-      <div ref={pinRef} className="relative flex flex-col overflow-hidden py-24 lg:h-svh lg:justify-center lg:py-0">
+      <div ref={pinRef} className="relative flex flex-col overflow-hidden py-24 lg:min-h-svh lg:justify-center lg:pt-28 lg:pb-16">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -right-8 top-1/2 hidden -translate-y-1/2 font-serif text-[28rem] leading-none text-ink-foreground/[0.04] lg:block"
@@ -77,7 +78,7 @@ export function Process() {
           </Reveal>
 
           {/* Desktop scroll-driven journey */}
-          <div className="mt-20 hidden lg:block">
+          <div className="mt-12 hidden lg:block xl:mt-20">
             <div className="relative h-px w-full bg-ink-foreground/15">
               <div ref={lineRef} className="absolute inset-0 origin-left bg-brand" />
             </div>
